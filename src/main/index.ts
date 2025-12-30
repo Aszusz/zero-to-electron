@@ -60,8 +60,16 @@ app.whenReady().then(() => {
     store.dispatch(AppActions.create.increment(null))
     return selectCount(store.getState())
   })
+  ipcMain.handle('counter:incrementRnd', () => {
+    store.dispatch(AppActions.create.incrementRnd(null))
+    return selectCount(store.getState())
+  })
   ipcMain.handle('counter:decrement', () => {
     store.dispatch(AppActions.create.decrement(null))
+    return selectCount(store.getState())
+  })
+  ipcMain.handle('counter:decrementRnd', () => {
+    store.dispatch(AppActions.create.decrementRnd(null))
     return selectCount(store.getState())
   })
   ipcMain.handle('counter:reset', () => {

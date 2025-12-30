@@ -6,7 +6,9 @@ const api = {
   counter: {
     get: (): Promise<number> => ipcRenderer.invoke('counter:get'),
     increment: (): Promise<number> => ipcRenderer.invoke('counter:increment'),
+    incrementRnd: (): Promise<number> => ipcRenderer.invoke('counter:incrementRnd'),
     decrement: (): Promise<number> => ipcRenderer.invoke('counter:decrement'),
+    decrementRnd: (): Promise<number> => ipcRenderer.invoke('counter:decrementRnd'),
     reset: (): Promise<number> => ipcRenderer.invoke('counter:reset'),
     onChanged: (listener: (count: number) => void): (() => void) => {
       const handler = (_: IpcRendererEvent, count: number): void => listener(count)

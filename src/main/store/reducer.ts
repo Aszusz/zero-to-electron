@@ -13,6 +13,12 @@ export const reducer = (state: AppState = initialState, action: AppAction): AppS
     case AppActions.type['reset']:
       return reset(state)
 
+    case AppActions.type['incrementRndReady']:
+      return increment(state, action.payload)
+
+    case AppActions.type['decrementRndReady']:
+      return decrement(state, action.payload)
+
     default:
       return state
   }

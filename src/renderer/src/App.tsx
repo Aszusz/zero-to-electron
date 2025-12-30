@@ -26,16 +26,26 @@ function App(): React.JSX.Element {
         <p className="text-muted-foreground text-sm tracking-[0.3em] uppercase">Count</p>
         <div className="text-6xl font-semibold tabular-nums">{count}</div>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="outline" size="lg" onClick={() => window.api.counter.decrement()}>
-          -1
-        </Button>
-        <Button variant="secondary" size="lg" onClick={() => window.api.counter.reset()}>
-          Reset
-        </Button>
-        <Button variant="outline" size="lg" onClick={() => window.api.counter.increment()}>
-          +1
-        </Button>
+      <div className="flex flex-col items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button variant="outline" size="lg" onClick={() => window.api.counter.decrement()}>
+            -1
+          </Button>
+          <Button variant="secondary" size="lg" onClick={() => window.api.counter.reset()}>
+            Reset
+          </Button>
+          <Button variant="outline" size="lg" onClick={() => window.api.counter.increment()}>
+            +1
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button variant="default" size="lg" onClick={() => window.api.counter.decrementRnd()}>
+            -RND
+          </Button>
+          <Button variant="default" size="lg" onClick={() => window.api.counter.incrementRnd()}>
+            +RND
+          </Button>
+        </div>
       </div>
     </div>
   )

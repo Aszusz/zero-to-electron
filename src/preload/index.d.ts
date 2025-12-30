@@ -7,7 +7,9 @@ declare global {
       counter: {
         get: () => Promise<number>
         increment: () => Promise<number>
+        incrementRnd: () => Promise<number>
         decrement: () => Promise<number>
+        decrementRnd: () => Promise<number>
         reset: () => Promise<number>
         onChanged: (listener: (count: number) => void) => () => void
       }
