@@ -1,8 +1,20 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  counter: {
+    get: (): Promise<number> => ipcRenderer.invoke('counter:get'),
+    increment: (): Promise<number> => ipcRenderer.invoke('counter:increment'),
+    decrement: (): Promise<number> => ipcRenderer.invoke('counter:decrement'),
+    reset: (): Promise<number> => ipcRenderer.invoke('counter:reset'),
+    onChanged: (listener: (count: number) => void): (() => void) => {
+      const handler = (_: IpcRendererEvent, count: number): void => listener(count)
+      ipcRenderer.on('counter:changed', handler)
+      return () => ipcRenderer.removeListener('counter:changed', handler)
+    }
+  }
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

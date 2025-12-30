@@ -3,6 +3,14 @@ import { ElectronAPI } from '@electron-toolkit/preload'
 declare global {
   interface Window {
     electron: ElectronAPI
-    api: unknown
+    api: {
+      counter: {
+        get: () => Promise<number>
+        increment: () => Promise<number>
+        decrement: () => Promise<number>
+        reset: () => Promise<number>
+        onChanged: (listener: (count: number) => void) => () => void
+      }
+    }
   }
 }

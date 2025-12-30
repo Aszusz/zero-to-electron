@@ -2,10 +2,16 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { store } from './store'
+import { AppActions } from './store/actions'
+import { selectCount } from './store/selectors'
+import { watchSelector } from './lib/watch-selector'
+
+let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
   // Create the browser window.
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 900,
     height: 670,
     show: false,
@@ -18,7 +24,7 @@ function createWindow(): void {
   })
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+    mainWindow?.show()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -49,8 +55,25 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  ipcMain.handle('counter:get', () => selectCount(store.getState()))
+  ipcMain.handle('counter:increment', () => {
+    store.dispatch(AppActions.create.increment(null))
+    return selectCount(store.getState())
+  })
+  ipcMain.handle('counter:decrement', () => {
+    store.dispatch(AppActions.create.decrement(null))
+    return selectCount(store.getState())
+  })
+  ipcMain.handle('counter:reset', () => {
+    store.dispatch(AppActions.create.reset(null))
+    return selectCount(store.getState())
+  })
+
+  watchSelector(store, selectCount, (count) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('counter:changed', count)
+    }
+  })
 
   createWindow()
 
