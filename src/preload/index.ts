@@ -13,11 +13,11 @@ const api = {
     }
   },
   items: {
-    getTop: (): Promise<string[]> => ipcRenderer.invoke('items:getTop'),
+    getTop: (): Promise<string[]> => ipcRenderer.invoke('topItems:get'),
     onChanged: (listener: (items: string[]) => void): (() => void) => {
       const handler = (_: IpcRendererEvent, items: string[]): void => listener(items)
-      ipcRenderer.on('items:changed', handler)
-      return () => ipcRenderer.removeListener('items:changed', handler)
+      ipcRenderer.on('topItems:changed', handler)
+      return () => ipcRenderer.removeListener('topItems:changed', handler)
     }
   }
 }
