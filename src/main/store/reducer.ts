@@ -19,7 +19,7 @@ export const reducer = (state: AppState = initialState, action: AppAction): AppS
         query: action.payload
       }
 
-    case AppActions.type['proc/items-filtered']:
+    case AppActions.type['fzf/items-filtered']:
       return {
         ...state,
         filteredItems: action.payload

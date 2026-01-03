@@ -63,7 +63,7 @@ export const filterItemsMiddleware =
             }
 
             const filteredItems = await effects.filterWithFzf(allItems, query)
-            store.dispatch(AppActions.create['proc/items-filtered'](filteredItems))
+            store.dispatch(AppActions.create['fzf/items-filtered'](filteredItems))
           })
           .catch((error: unknown) => {
             console.error('Filtering failed', error)
