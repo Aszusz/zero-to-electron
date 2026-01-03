@@ -1,6 +1,5 @@
 import { AppState, initialState } from './state'
 import { AppAction, AppActions } from './actions'
-import { filterItems } from './items'
 
 export const reducer = (state: AppState = initialState, action: AppAction): AppState => {
   switch (action.type) {
@@ -11,7 +10,7 @@ export const reducer = (state: AppState = initialState, action: AppAction): AppS
       return {
         ...state,
         allItems: action.payload,
-        filteredItems: filterItems(action.payload, state.query)
+        filteredItems: action.payload
       }
 
     case AppActions.type['ui/change-query']:

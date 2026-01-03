@@ -4,7 +4,8 @@ import { AppActions } from '../store/actions'
 import { reducer } from '../store/reducer'
 import { selectQuery, selectTopItems } from '../store/selectors'
 import { initialState } from '../store/state'
-import { itemsMiddleware } from '../store/middleware/items.middleware'
+import { loadItemsMiddleware } from '../store/middleware/load-items'
+import { filterItemsMiddleware } from '../store/middleware/filter-items'
 
 const flushPromises = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -27,9 +28,17 @@ describe('Fruit search store', () => {
     ]
     const effects = {
       loadItems: vi.fn(async () => items),
-      delay: vi.fn(async () => undefined)
+      delay: vi.fn(async () => undefined),
+      filterWithFzf: vi.fn(async (list: string[], query: string) => {
+        void query
+        return list
+      })
     }
-    const store = createStore(reducer, initialState, applyMiddleware(itemsMiddleware(effects)))
+    const store = createStore(
+      reducer,
+      initialState,
+      applyMiddleware(loadItemsMiddleware(effects), filterItemsMiddleware(effects))
+    )
 
     // When the app finishes starting
     store.dispatch(AppActions.create['app/started'](null))
@@ -42,11 +51,19 @@ describe('Fruit search store', () => {
   it('typing updates query immediately', async () => {
     // Given I already have items loaded
     const items = ['Apple', 'Banana', 'Apricot', 'Grapes']
+    const filterWithFzf = vi.fn(async (list: string[], query: string) =>
+      list.filter((item) => item.toLowerCase().includes(query.toLowerCase()))
+    )
     const effects = {
       loadItems: vi.fn(async () => items),
-      delay: vi.fn(async () => undefined)
+      delay: vi.fn(async () => undefined),
+      filterWithFzf
     }
-    const store = createStore(reducer, initialState, applyMiddleware(itemsMiddleware(effects)))
+    const store = createStore(
+      reducer,
+      initialState,
+      applyMiddleware(loadItemsMiddleware(effects), filterItemsMiddleware(effects))
+    )
     store.dispatch(AppActions.create['fs/items-loaded'](items))
 
     // When I type "ap" in the search box
@@ -69,9 +86,16 @@ describe('Fruit search store', () => {
     })
     const effects = {
       loadItems: vi.fn(async () => items),
-      delay: vi.fn(() => delayPromise)
+      delay: vi.fn(() => delayPromise),
+      filterWithFzf: vi.fn(async (list: string[], query: string) =>
+        list.filter((item) => item.toLowerCase().includes(query.toLowerCase()))
+      )
     }
-    const store = createStore(reducer, initialState, applyMiddleware(itemsMiddleware(effects)))
+    const store = createStore(
+      reducer,
+      initialState,
+      applyMiddleware(loadItemsMiddleware(effects), filterItemsMiddleware(effects))
+    )
     store.dispatch(AppActions.create['fs/items-loaded'](items))
 
     // When I type "ap" in the search box
@@ -86,6 +110,7 @@ describe('Fruit search store', () => {
     // And when the async filter finishes
     resolveDelay()
     await delayPromise
+    await flushPromises()
 
     // Then I see the latest results
     expect(selectTopItems(store.getState())).toEqual(['Banana'])

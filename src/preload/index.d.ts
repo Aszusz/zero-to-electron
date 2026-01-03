@@ -7,6 +7,7 @@ declare global {
       query: {
         get: () => Promise<string>
         set: (query: string) => Promise<string>
+        onChanged: (listener: (query: string) => void) => () => void
       }
       items: {
         getTop: () => Promise<string[]>

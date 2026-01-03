@@ -10,6 +10,7 @@ type AppStore = Store<AppState, AppAction>
 
 export function registerItemsIpc(store: AppStore): void {
   ipcMain.handle('query:get', () => selectQuery(store.getState()))
+
   ipcMain.handle('query:set', (_, query: string) => {
     store.dispatch(AppActions.create['ui/change-query'](query))
     return selectQuery(store.getState())
@@ -20,6 +21,12 @@ export function registerItemsIpc(store: AppStore): void {
     const topItems = selectTopItems(store.getState())
     for (const window of BrowserWindow.getAllWindows()) {
       window.webContents.send('items:changed', topItems)
+    }
+  })
+
+  watchSelector(store, selectQuery, (query) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('query:changed', query)
     }
   })
 }

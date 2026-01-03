@@ -5,7 +5,12 @@ import { electronAPI } from '@electron-toolkit/preload'
 const api = {
   query: {
     get: (): Promise<string> => ipcRenderer.invoke('query:get'),
-    set: (query: string): Promise<string> => ipcRenderer.invoke('query:set', query)
+    set: (query: string): Promise<string> => ipcRenderer.invoke('query:set', query),
+    onChanged: (listener: (query: string) => void): (() => void) => {
+      const handler = (_: IpcRendererEvent, query: string): void => listener(query)
+      ipcRenderer.on('query:changed', handler)
+      return () => ipcRenderer.removeListener('query:changed', handler)
+    }
   },
   items: {
     getTop: (): Promise<string[]> => ipcRenderer.invoke('items:getTop'),

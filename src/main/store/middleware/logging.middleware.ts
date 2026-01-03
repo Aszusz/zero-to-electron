@@ -20,6 +20,11 @@ const format = (d: Date): string => {
 
 export const loggingMiddleware: Middleware = () => (next) => (action) => {
   const timestamp = format(new Date())
-  console.log(`[${timestamp}] action:`, action)
+  const payload = (action as { payload?: unknown }).payload
+  const safeAction =
+    Array.isArray(payload) && typeof action === 'object' && action !== null
+      ? { ...(action as Record<string, unknown>), payload: { length: payload.length } }
+      : action
+  console.log(`[${timestamp}] action:`, safeAction)
   return next(action)
 }

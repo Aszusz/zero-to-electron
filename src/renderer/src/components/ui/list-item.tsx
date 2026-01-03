@@ -7,7 +7,7 @@ const ListItem = React.forwardRef<HTMLLIElement, React.ComponentPropsWithoutRef<
       <li
         ref={ref}
         className={cn(
-          'border-border bg-card text-card-foreground flex items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-colors',
+          'border-border bg-card text-card-foreground flex h-11 w-full items-center justify-between rounded-lg border px-4 text-sm shadow-sm transition-colors',
           className
         )}
         {...props}
