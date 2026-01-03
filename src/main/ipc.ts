@@ -3,37 +3,23 @@ import type { Store } from 'redux'
 import type { AppAction } from './store/actions'
 import { AppActions } from './store/actions'
 import type { AppState } from './store/state'
-import { selectCount } from './store/selectors'
+import { selectFilteredItems, selectQuery, selectTopItems } from './store/selectors'
 import { watchSelector } from './lib/watch-selector'
 
 type AppStore = Store<AppState, AppAction>
 
-export function registerCounterIpc(store: AppStore): void {
-  ipcMain.handle('counter:get', () => selectCount(store.getState()))
-  ipcMain.handle('counter:increment', () => {
-    store.dispatch(AppActions.create.increment(null))
-    return selectCount(store.getState())
+export function registerItemsIpc(store: AppStore): void {
+  ipcMain.handle('query:get', () => selectQuery(store.getState()))
+  ipcMain.handle('query:set', (_, query: string) => {
+    store.dispatch(AppActions.create['ui/change-query'](query))
+    return selectQuery(store.getState())
   })
-  ipcMain.handle('counter:incrementRnd', () => {
-    store.dispatch(AppActions.create.incrementRnd(null))
-    return selectCount(store.getState())
-  })
-  ipcMain.handle('counter:decrement', () => {
-    store.dispatch(AppActions.create.decrement(null))
-    return selectCount(store.getState())
-  })
-  ipcMain.handle('counter:decrementRnd', () => {
-    store.dispatch(AppActions.create.decrementRnd(null))
-    return selectCount(store.getState())
-  })
-  ipcMain.handle('counter:reset', () => {
-    store.dispatch(AppActions.create.reset(null))
-    return selectCount(store.getState())
-  })
+  ipcMain.handle('items:getTop', () => selectTopItems(store.getState()))
 
-  watchSelector(store, selectCount, (count) => {
+  watchSelector(store, selectFilteredItems, () => {
+    const topItems = selectTopItems(store.getState())
     for (const window of BrowserWindow.getAllWindows()) {
-      window.webContents.send('counter:changed', count)
+      window.webContents.send('items:changed', topItems)
     }
   })
 }

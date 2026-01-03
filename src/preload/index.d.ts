@@ -4,14 +4,13 @@ declare global {
   interface Window {
     electron: ElectronAPI
     api: {
-      counter: {
-        get: () => Promise<number>
-        increment: () => Promise<number>
-        incrementRnd: () => Promise<number>
-        decrement: () => Promise<number>
-        decrementRnd: () => Promise<number>
-        reset: () => Promise<number>
-        onChanged: (listener: (count: number) => void) => () => void
+      query: {
+        get: () => Promise<string>
+        set: (query: string) => Promise<string>
+      }
+      items: {
+        getTop: () => Promise<string[]>
+        onChanged: (listener: (items: string[]) => void) => () => void
       }
     }
   }

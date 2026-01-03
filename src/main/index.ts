@@ -1,8 +1,9 @@
 import { app, BrowserWindow } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { store } from './store'
-import { registerCounterIpc } from './ipc'
+import { registerItemsIpc } from './ipc'
 import { createMainWindow } from './main-window'
+import { AppActions } from './store/actions'
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
@@ -18,7 +19,8 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  registerCounterIpc(store)
+  registerItemsIpc(store)
+  store.dispatch(AppActions.create['app/started'](null))
   createMainWindow()
 
   app.on('activate', function () {

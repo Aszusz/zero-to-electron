@@ -1,7 +1,11 @@
 export type AppState = {
-  count: number
+  allItems: string[]
+  query: string
+  filteredItems: string[]
 }
 
 export const initialState: AppState = {
-  count: 0
+  allItems: [],
+  query: '',
+  filteredItems: []
 }

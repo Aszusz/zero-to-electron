@@ -3,17 +3,16 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
 const api = {
-  counter: {
-    get: (): Promise<number> => ipcRenderer.invoke('counter:get'),
-    increment: (): Promise<number> => ipcRenderer.invoke('counter:increment'),
-    incrementRnd: (): Promise<number> => ipcRenderer.invoke('counter:incrementRnd'),
-    decrement: (): Promise<number> => ipcRenderer.invoke('counter:decrement'),
-    decrementRnd: (): Promise<number> => ipcRenderer.invoke('counter:decrementRnd'),
-    reset: (): Promise<number> => ipcRenderer.invoke('counter:reset'),
-    onChanged: (listener: (count: number) => void): (() => void) => {
-      const handler = (_: IpcRendererEvent, count: number): void => listener(count)
-      ipcRenderer.on('counter:changed', handler)
-      return () => ipcRenderer.removeListener('counter:changed', handler)
+  query: {
+    get: (): Promise<string> => ipcRenderer.invoke('query:get'),
+    set: (query: string): Promise<string> => ipcRenderer.invoke('query:set', query)
+  },
+  items: {
+    getTop: (): Promise<string[]> => ipcRenderer.invoke('items:getTop'),
+    onChanged: (listener: (items: string[]) => void): (() => void) => {
+      const handler = (_: IpcRendererEvent, items: string[]): void => listener(items)
+      ipcRenderer.on('items:changed', handler)
+      return () => ipcRenderer.removeListener('items:changed', handler)
     }
   }
 }

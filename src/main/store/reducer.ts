@@ -1,23 +1,30 @@
 import { AppState, initialState } from './state'
 import { AppAction, AppActions } from './actions'
-import { decrement, increment, reset } from './counter'
+import { filterItems } from './items'
 
 export const reducer = (state: AppState = initialState, action: AppAction): AppState => {
   switch (action.type) {
-    case AppActions.type['increment']:
-      return increment(state, 1)
+    case AppActions.type['app/started']:
+      return state
 
-    case AppActions.type['decrement']:
-      return decrement(state, 1)
+    case AppActions.type['fs/items-loaded']:
+      return {
+        ...state,
+        allItems: action.payload,
+        filteredItems: filterItems(action.payload, state.query)
+      }
 
-    case AppActions.type['reset']:
-      return reset(state)
+    case AppActions.type['ui/change-query']:
+      return {
+        ...state,
+        query: action.payload
+      }
 
-    case AppActions.type['incrementRndReady']:
-      return increment(state, action.payload)
-
-    case AppActions.type['decrementRndReady']:
-      return decrement(state, action.payload)
+    case AppActions.type['proc/items-filtered']:
+      return {
+        ...state,
+        filteredItems: action.payload
+      }
 
     default:
       return state
