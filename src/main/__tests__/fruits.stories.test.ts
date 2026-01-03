@@ -28,7 +28,7 @@ describe('Fruit search store', () => {
     ]
     const effects = {
       loadItems: vi.fn(async () => items),
-      delay: vi.fn(async () => undefined),
+      debounce: vi.fn(async () => undefined),
       filterWithFzf: vi.fn(async (list: string[], query: string) => {
         void query
         return list
@@ -56,7 +56,7 @@ describe('Fruit search store', () => {
     )
     const effects = {
       loadItems: vi.fn(async () => items),
-      delay: vi.fn(async () => undefined),
+      debounce: vi.fn(async () => undefined),
       filterWithFzf
     }
     const store = createStore(
@@ -86,7 +86,7 @@ describe('Fruit search store', () => {
     })
     const effects = {
       loadItems: vi.fn(async () => items),
-      delay: vi.fn(() => delayPromise),
+      debounce: vi.fn(() => delayPromise),
       filterWithFzf: vi.fn(async (list: string[], query: string) =>
         list.filter((item) => item.toLowerCase().includes(query.toLowerCase()))
       )
@@ -113,6 +113,49 @@ describe('Fruit search store', () => {
     await flushPromises()
 
     // Then I see the latest results
+    expect(selectTopItems(store.getState())).toEqual(['Banana'])
+  })
+
+  it('stale filter results are ignored', async () => {
+    // Given I already have items loaded
+    const items = ['Apple', 'Banana', 'Apricot', 'Grapes']
+    let resolveFirst!: (value: string[]) => void
+    const firstPromise = new Promise<string[]>((resolve) => {
+      resolveFirst = resolve
+    })
+    const effects = {
+      loadItems: vi.fn(async () => items),
+      debounce: vi.fn(async () => undefined),
+      filterWithFzf: vi.fn(async (list: string[], query: string) => {
+        if (query === 'ap') {
+          return firstPromise
+        }
+        return list.filter((item) => item.toLowerCase().includes(query.toLowerCase()))
+      })
+    }
+    const store = createStore(
+      reducer,
+      initialState,
+      applyMiddleware(loadItemsMiddleware(effects), filterItemsMiddleware(effects))
+    )
+    store.dispatch(AppActions.create['fs/items-loaded'](items))
+
+    // When I type "ap" in the search box
+    store.dispatch(AppActions.create['ui/change-query']('ap'))
+
+    // And I quickly change my mind to "ban"
+    store.dispatch(AppActions.create['ui/change-query']('ban'))
+    await flushPromises()
+
+    // Then I see the latest results
+    expect(selectTopItems(store.getState())).toEqual(['Banana'])
+
+    // And when the older filter finishes later
+    resolveFirst(['Apple', 'Apricot', 'Grapes'])
+    await firstPromise
+    await flushPromises()
+
+    // Then the results stay on the latest query
     expect(selectTopItems(store.getState())).toEqual(['Banana'])
   })
 })

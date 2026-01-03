@@ -10,19 +10,24 @@ export const reducer = (state: AppState = initialState, action: AppAction): AppS
       return {
         ...state,
         allItems: action.payload,
-        filteredItems: action.payload
+        filteredItems: action.payload,
+        queryGeneration: state.queryGeneration + 1
       }
 
     case AppActions.type['ui/change-query']:
       return {
         ...state,
-        query: action.payload
+        query: action.payload,
+        queryGeneration: state.queryGeneration + 1
       }
 
     case AppActions.type['fzf/items-filtered']:
+      if (action.payload.generation !== state.queryGeneration) {
+        return state
+      }
       return {
         ...state,
-        filteredItems: action.payload
+        filteredItems: action.payload.items
       }
 
     default:

@@ -1,7 +1,7 @@
-import { Middleware } from 'redux'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { AppActions } from '../actions'
+import { AppMiddleware } from '..'
 
 const resolveItemsPath = (): string => {
   const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath
@@ -24,7 +24,7 @@ type SideEffects = {
 }
 
 export const loadItemsMiddleware =
-  (effects: SideEffects = { loadItems }): Middleware =>
+  (effects: SideEffects = { loadItems }): AppMiddleware =>
   (store) =>
   (next) =>
   (action) => {

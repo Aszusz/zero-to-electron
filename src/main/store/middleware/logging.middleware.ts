@@ -1,4 +1,4 @@
-import { Middleware } from 'redux'
+import { AppMiddleware } from '..'
 
 const format = (d: Date): string => {
   const timestamp =
@@ -18,12 +18,27 @@ const format = (d: Date): string => {
   return timestamp
 }
 
-export const loggingMiddleware: Middleware = () => (next) => (action) => {
+const summarizeStrictData = (data: unknown): unknown => {
+  if (Array.isArray(data)) {
+    return { length: data.length }
+  }
+  if (data && typeof data === 'object') {
+    const record = data as Record<string, unknown>
+    const summarized: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(record)) {
+      summarized[key] = summarizeStrictData(value)
+    }
+    return summarized
+  }
+  return data
+}
+
+export const loggingMiddleware: AppMiddleware = () => (next) => (action) => {
   const timestamp = format(new Date())
   const payload = (action as { payload?: unknown }).payload
   const safeAction =
-    Array.isArray(payload) && typeof action === 'object' && action !== null
-      ? { ...(action as Record<string, unknown>), payload: { length: payload.length } }
+    typeof action === 'object' && action !== null
+      ? { ...(action as Record<string, unknown>), payload: summarizeStrictData(payload) }
       : action
   console.log(`[${timestamp}] action:`, safeAction)
   return next(action)
